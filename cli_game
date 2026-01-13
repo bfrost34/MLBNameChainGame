@@ -1,0 +1,102 @@
+Python 3.8.5 (v3.8.5:580fbb018f, Jul 20 2020, 12:11:27) 
+[Clang 6.0 (clang-600.0.57)] on darwin
+Type "help", "copyright", "credits" or "license()" for more information.
+>>> # cli_game.py
+
+import pandas as pd
+
+ 
+
+CSV_PATH = "mlb_players_game_ready.csv"
+
+ 
+
+def main():
+
+    df = pd.read_csv(CSV_PATH)
+
+    # normalize for case-insensitive exact matches on full_name
+
+    df["full_name_lower"] = df["full_name"].str.lower()
+
+ 
+
+    required_letter = "A"
+
+    used = set()
+
+ 
+
+    print("⚾ MLB Name Chain (CLI in IDLE)")
+
+    print(f"Start: enter a player whose FIRST name starts with '{required_letter}'.")
+
+ 
+
+    while True:
+
+        try:
+
+            name = input("Player full name (or 'quit'): ").strip()
+
+        except (EOFError, KeyboardInterrupt):
+
+            print("\nExiting. Thanks for playing!")
+
+            break
+
+ 
+
+        if name.lower() == "quit":
+
+            print("Thanks for playing!")
+
+            break
+
+ 
+
+        row = df[df["full_name_lower"] == name.lower()]
+
+        if row.empty:
+
+            print("❌ Not found in dataset. Try again.")
+
+            continue
+
+ 
+
+        row = row.iloc[0]
+
+ 
+
+        if name.lower() in used:
+
+            print("❌ Player already used. Try again.")
+
+            continue
+
+ 
+
+        first_initial = str(row["first_initial"]).upper()
+
+        if first_initial != required_letter:
+
+            print(f"❌ Rule broken: first name initial '{first_initial}' must be '{required_letter}'.")
+
+            continue
+
+ 
+
+        used.add(name.lower())
+
+        next_letter = str(row["last_initial"]).upper()
+
+        print(f"✅ Accepted: {row['full_name']}. Next must start with '{next_letter}'.")
+
+        required_letter = next_letter
+
+ 
+
+if __name__ == "__main__":
+
+    main()
